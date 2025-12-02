@@ -251,6 +251,13 @@ def main():
         for explosion in explosions:
             explosion.update(screen)
 
+        if len(bombs) == 0:
+            fonto = pg.font.Font(None, 80)
+            txt=fonto.render("Game clear!", True, (255, 0, 0))
+            screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+            pg.display.update()
+            time.sleep(1)
+            return
         pg.display.update()
         tmr += 1
         clock.tick(50)

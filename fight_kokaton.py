@@ -156,6 +156,10 @@ class Score:
         self.range = (100, 50)
 
     def update(self, screen: pg.Surface):
+        """
+        爆弾の数によるスコアの表示
+        引数 screen：画面Surface
+        """
         self.img = self.fonto.render(f"スコア:{self.score_num}", 0, (0, 0, 0))
         screen.blit(self.img, self.range)
 

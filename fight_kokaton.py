@@ -154,6 +154,32 @@ class Score:
         self.img = self.fonto.render(f"スコア:{self.score_num}", 0, (0, 0, 0))
         screen.blit(self.img, self.range)
 
+class Explosion:
+    """
+    爆弾打ち落とし時の爆発エフェクトクラス
+    """
+    def __init__(self, bomb:Bomb):
+        self.img1 = pg.image.load(f"fig/explosion.gif")
+        self.img2 = pg.transform.flip(self.img1, True, True)
+        self.rct1 = self.img1.get_rect()
+        self.rct2 = self.img2.get_rect()
+        self.rct1.center = bomb.rct.center  
+        self.rct2.center = bomb.rct.center
+        self.life = 10
+
+    def update(self, screen: pg.Surface):
+        """
+        引数 screen：画面Surface
+        """
+        self.life -= 1 
+        if self.life > 0:
+            time.sleep(0.05)
+            if self.life%2 == 0:
+                screen.blit(self.img1, self.rct1)
+            else:
+                screen.blit(self.img2, self.rct2)
+            
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -163,6 +189,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  # ゲーム初期化時にはビームは存在しない
     score = Score()
+    explosions = []
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -190,6 +217,9 @@ def main():
             for be, beam in enumerate(beams):
                 if beam.rct.colliderect(bomb.rct):
                     # ビームが爆弾に当たったら、爆弾とビームを消す
+                    explosion = Explosion(bomb)
+                    explosions.append(explosion)
+                    explosions = [explosion for explosion in explosions if explosion.life > 0]
                     beams[be] = None
                     bombs[bo] = None
                     bird.change_img(6,screen)
@@ -201,11 +231,21 @@ def main():
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        for beam in beams:  # ビームが存在していたら
+        for b,beam in enumerate(beams):  # ビームが存在していたら
             beam.update(screen)  
+            yoko, tate = check_bound(beam.rct)
+            if not yoko:
+                beams[b] = None
+            if not tate:
+                beams[b] = None
+            beams = [beam for beam in beams if beam is not None]
 
         for bomb in bombs:   
             bomb.update(screen)
+        
+        for explosion in explosions:
+            explosion.update(screen)
+
         pg.display.update()
         tmr += 1
         clock.tick(50)

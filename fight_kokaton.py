@@ -3,6 +3,7 @@ import random
 import sys
 import time
 import pygame as pg
+import math
 
 
 WIDTH = 1100  # ゲームウィンドウの幅
@@ -56,6 +57,7 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        self.dire = (+5, 0)
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -83,7 +85,8 @@ class Bird:
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
             self.img = __class__.imgs[tuple(sum_mv)]
         screen.blit(self.img, self.rct)
-
+        if sum_mv[0] != 0 or sum_mv[1] != 0:
+            self.dire = tuple(sum_mv)
 
 class Beam:
     """
@@ -96,10 +99,12 @@ class Beam:
         """
         self.img = pg.image.load(f"fig/beam.png")
         self.rct = self.img.get_rect()
-        self.rct.centery = bird.rct.centery  # ビームの中心縦座標 = こうかとんの中心縦座標
         self.rct.left = bird.rct.right  # ビームの左座標 = こうかとんの右座標
-        self.vx, self.vy = +5, 0  # 速度は横方向に５/縦方向に０
-
+        self.vx, self.vy = bird.dire[0], bird.dire[1]  # 速度は横方向に５/縦方向に０
+        self.rct.centerx = bird.rct.centerx + (bird.rct.right - bird.rct.left) * self.vx /5  # ビームの中心縦座標 = こうかとんの中心縦座標
+        self.rct.centery = bird.rct.centery + (bird.rct.right - bird.rct.left) * self.vy /5
+        angle = math.atan2(-self.vy, self.vx)
+        self.img = pg.transform.rotozoom(self.img, math.degrees(angle), 1)
     def update(self, screen: pg.Surface):
         """
         ビームを速度ベクトルself.vx, self.vyに基づき移動させる

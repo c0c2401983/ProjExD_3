@@ -140,6 +140,19 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Score:
+    """
+    スコアに関するクラス
+    """
+    def __init__(self, ):
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
+        self.score_num = 0
+        self.img = self.fonto.render(f"スコア:{self.score_num}", 0, (0, 0, 0))
+        self.range = (100, 50)
+
+    def update(self, screen: pg.Surface):
+        self.img = self.fonto.render(f"スコア:{self.score_num}", 0, (0, 0, 0))
+        screen.blit(self.img, self.range)
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -149,6 +162,7 @@ def main():
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beam = None  # ゲーム初期化時にはビームは存在しない
+    score = Score()
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -159,6 +173,7 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
+        score.update(screen)
         for b, bomb in enumerate(bombs):
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
@@ -177,6 +192,7 @@ def main():
                     beam = None
                     bombs[b] = None
                     bird.change_img(6,screen)
+                    score.score_num += 1
                     pg.display.update()
         bombs = [bomb for bomb in bombs if bomb is not None]
                 

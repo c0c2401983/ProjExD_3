@@ -159,6 +159,9 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
+        fonto = pg.font.Font(None, 40)
+        txt=fonto.render(f"Breakd bomb:{5-len(bombs)}", True, (0, 0, 0))
+        screen.blit(txt, [40, 50])
         for b, bomb in enumerate(bombs):
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
